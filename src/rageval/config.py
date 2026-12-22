@@ -16,8 +16,11 @@ import yaml
 
 @dataclass
 class ChunkingConfig:
-    strategy: str = "fixed"  # fixed | semantic
+    strategy: str = "fixed"  # fixed | semantic | section
     params: dict[str, Any] = field(default_factory=lambda: {"size": 1000, "overlap": 150})
+    # Text put in front of each chunk when it is indexed, reranked and shown to the LLM:
+    # none | title (page title) | headings (page title > section > subsection)
+    context: str = "none"
     # Model used to find semantic breakpoints (independent of the retrieval embedder).
     breakpoint_model: str = "sentence-transformers/all-MiniLM-L6-v2"
 
@@ -83,6 +86,8 @@ class Config:
         payload = {"corpus": _file_hash(self.corpus), "strategy": c.strategy, "params": c.params}
         if c.strategy == "semantic":
             payload["breakpoint_model"] = c.breakpoint_model
+        if c.context != "none":
+            payload["context"] = c.context
         return _short_hash(payload)
 
 

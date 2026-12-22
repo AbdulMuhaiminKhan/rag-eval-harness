@@ -47,7 +47,7 @@ class Question:
     answerable: bool = True
     evidence: list[Evidence] = field(default_factory=list)
     reference_answer: str = ""
-    origin: str = "hand"  # hand | llm
+    origin: str = "hand"  # hand | llm | claude (written by Claude, see heldout.jsonl)
     reviewed: bool = False
     reviewer: str = ""  # who checked it: a person's name, or "claude" for a model review pass
     notes: str = ""

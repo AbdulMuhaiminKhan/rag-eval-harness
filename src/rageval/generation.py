@@ -86,7 +86,7 @@ def _post(url: str, body: dict, headers: dict | None = None, retries: int = 4) -
 
 def format_context(hits: list[Hit]) -> str:
     return "\n\n".join(
-        f"[{i}] (source: {h.chunk.doc_id})\n{h.chunk.text}" for i, h in enumerate(hits, start=1)
+        f"[{i}] (source: {h.chunk.doc_id})\n{h.chunk.indexed_text}" for i, h in enumerate(hits, start=1)
     )
 
 

@@ -16,7 +16,7 @@ from .config import Config
 from .dataset import Question
 from .generation import LLM, answer
 from .judge import judge_answer
-from .metrics import bootstrap_ci, retrieval_scores
+from .metrics import SCORING_VERSION, bootstrap_ci, retrieval_scores
 from .retrieval import Retriever
 from .tracing import Trace
 
@@ -99,6 +99,7 @@ def fingerprint(cfg: Config, questions: list[Question]) -> dict:
                                             key=lambda d: d["qid"]), sort_keys=True)),
         "corpus": _sha("\n".join(corpus_lines)),
         "pipeline": _sha(json.dumps(pipeline, sort_keys=True)),
+        "scoring": SCORING_VERSION,
     }
 
 

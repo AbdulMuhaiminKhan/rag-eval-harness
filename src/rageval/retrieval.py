@@ -43,7 +43,8 @@ def load_or_build_chunks(cfg: Config) -> list[Chunk]:
     embed = None
     if cfg.chunking.strategy == "semantic":
         embed = Embedder(cfg.chunking.breakpoint_model).embed_docs
-    chunks = chunk_corpus(docs, cfg.chunking.strategy, cfg.chunking.params, embed)
+    chunks = chunk_corpus(docs, cfg.chunking.strategy, cfg.chunking.params, embed,
+                          cfg.chunking.context)
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8", newline="\n") as f:
         for c in chunks:
@@ -67,7 +68,7 @@ class DenseIndex:
     def _build(self, chunks: list[Chunk], client, name: str) -> None:
         client.delete_collection(name)
         self.col = client.create_collection(name, metadata={"hnsw:space": "cosine"})
-        vecs = self.embedder.embed_docs([c.text for c in chunks], progress=True)
+        vecs = self.embedder.embed_docs([c.indexed_text for c in chunks], progress=True)
         step = 4000
         for i in range(0, len(chunks), step):
             batch = chunks[i:i + step]
@@ -85,7 +86,7 @@ class BM25Index:
         from rank_bm25 import BM25Okapi
 
         self.chunks = chunks
-        self.bm25 = BM25Okapi([tokenize(c.text) for c in chunks])
+        self.bm25 = BM25Okapi([tokenize(c.indexed_text) for c in chunks])
 
     def search(self, query: str, n: int) -> list[Hit]:
         scores = self.bm25.get_scores(tokenize(query))
@@ -138,7 +139,7 @@ class Retriever:
             hits = self.candidates(query, trace)
             if self.reranker is not None:
                 with trace.span("rerank", candidates=len(hits)):
-                    scores = self.reranker.score(query, [h.chunk.text for h in hits])
+                    scores = self.reranker.score(query, [h.chunk.indexed_text for h in hits])
                 hits = [Hit(h.chunk, float(s)) for h, s in zip(hits, scores)]
                 hits.sort(key=lambda h: h.score, reverse=True)
             return hits[: self.cfg.retrieval.top_k]

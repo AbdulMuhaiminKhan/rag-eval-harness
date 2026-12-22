@@ -30,6 +30,15 @@ def test_each_span_is_credited_once():
     assert gains(ranked, spans) == [1, 0]
 
 
+def test_one_chunk_can_cover_several_spans():
+    spans = [ev("a", 0, 100), ev("a", 200, 300)]
+    ranked = [ch("b", 0, 100), ch("a", 0, 400), ch("a", 150, 350)]
+    assert gains(ranked, spans) == [0, 2, 0]
+    s = retrieval_scores(ranked, spans, ks=(1, 3))
+    assert s["recall@3"] == 1.0 and s["mrr@3"] == 0.5
+    assert retrieval_scores(ranked[1:], spans, ks=(1,))["ndcg@1"] == 1.0  # capped
+
+
 def test_rank_metrics():
     g = [0, 1, 0, 1]
     assert mrr_at_k(g, 10) == 0.5

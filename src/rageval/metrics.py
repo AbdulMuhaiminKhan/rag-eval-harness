@@ -2,7 +2,8 @@
 
 A retrieved chunk *covers* a gold span when they overlap by at least ``min_overlap`` of the
 shorter of the two. Each gold span can be credited once, so a chunker that slices one passage
-into many tiny chunks does not inflate scores.
+into many tiny chunks does not inflate scores. A chunk that covers several spans is credited for
+all of them.
 """
 
 from __future__ import annotations
@@ -14,6 +15,10 @@ import numpy as np
 
 from .chunking import Chunk
 from .dataset import Evidence
+
+# Part of every run's fingerprint: raise it when a change here alters scores, so the CI gate treats
+# older baselines as stale. 2: a chunk covering several gold spans is credited for all of them.
+SCORING_VERSION = 2
 
 
 def _covers_span(chunk: Chunk, ev: Evidence, min_overlap: float) -> bool:
@@ -32,17 +37,15 @@ def covers(chunk: Chunk, ev: Evidence, min_overlap: float = 0.5) -> bool:
 
 def gains(ranked: Sequence[Chunk], evidence: Sequence[Evidence], min_overlap: float = 0.5
           ) -> list[int]:
-    """Binary gain per rank: 1 if the chunk covers a gold span not already credited."""
+    """Gain per rank: how many gold spans not already credited the chunk covers. One chunk can
+    hold several spans, e.g. both sides of a comparison."""
     credited: set[int] = set()
     out = []
     for c in ranked:
-        g = 0
-        for j, ev in enumerate(evidence):
-            if j not in credited and covers(c, ev, min_overlap):
-                credited.add(j)
-                g = 1
-                break
-        out.append(g)
+        new = {j for j, ev in enumerate(evidence)
+               if j not in credited and covers(c, ev, min_overlap)}
+        credited |= new
+        out.append(len(new))
     return out
 
 
@@ -58,9 +61,11 @@ def mrr_at_k(g: Sequence[int], k: int) -> float:
 
 
 def ndcg_at_k(g: Sequence[int], n_gold: int, k: int) -> float:
+    """nDCG over gold spans. The ideal ranking puts one span at each rank; a chunk holding several
+    can beat it, so the score is capped at 1."""
     dcg = sum(x / math.log2(i + 1) for i, x in enumerate(g[:k], start=1))
     idcg = sum(1.0 / math.log2(i + 1) for i in range(1, min(k, n_gold) + 1))
-    return dcg / idcg if idcg else 0.0
+    return min(dcg / idcg, 1.0) if idcg else 0.0
 
 
 def doc_recall_at_k(ranked: Sequence[Chunk], evidence: Sequence[Evidence], k: int) -> float:
