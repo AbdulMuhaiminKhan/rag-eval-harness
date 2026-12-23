@@ -1,0 +1,92 @@
+@font-face { font-family: Bricolage; src: url(fonts/bricolage.woff2) format("woff2"); font-weight: 200 800; font-display: swap; }
+
+:root {
+  --ochre: #f3b23c;
+  --ochre-deep: #dd9517;
+  --plum: #331438;
+  --plum-soft: #6d4f70;
+  --paper: #ffffff;
+  --lilac: #eee6f0;
+  --brick: #b4321f;
+  --face: Bricolage, system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--plum); font: 400 1.125rem/1.55 var(--face); }
+a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1.5px; }
+a:hover { text-decoration-thickness: 3px; }
+:focus-visible { outline: 3px solid var(--plum); outline-offset: 3px; }
+h1, h2 { font-weight: 800; line-height: 1.02; letter-spacing: -.03em; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(2.5rem, 1.3rem + 5vw, 5rem); max-width: 14ch; }
+h2 { font-size: clamp(1.9rem, 1.4rem + 2vw, 3rem); }
+p, dl, dd, figure { margin: 0; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.wrap, .bench > * { width: min(100% - 2.5rem, 72rem); margin-inline: auto; }
+
+.bench { background: var(--ochre); padding-bottom: 3rem; }
+header { display: flex; justify-content: space-between; gap: 1rem; padding: 1.25rem 0; }
+.name { font-weight: 800; text-decoration: none; }
+main { padding-top: clamp(1rem, 3vw, 2.5rem); }
+.lead { font-size: 1.25rem; margin-top: 1.1rem; max-width: 46ch; }
+
+/* the setup, written as a sentence you can change */
+.sentence { margin-top: 1.75rem; font-size: clamp(1.25rem, 1.05rem + .9vw, 1.75rem); font-weight: 500; line-height: 2; }
+.sentence select { font: 700 1em/1.3 var(--face); color: var(--plum); background: var(--paper); border: 2px solid var(--plum); border-radius: 0; padding: .1em 1.5em .15em .4em; max-width: 100%; appearance: none; cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, var(--plum) 50%), linear-gradient(-45deg, transparent 50%, var(--plum) 50%); background-size: .32em .32em; background-position: right .74em center, right .44em center; background-repeat: no-repeat; }
+.sentence select:hover { background-color: var(--lilac); }
+
+.result { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem 2rem; margin-top: 1.5rem; }
+.score { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .8rem; }
+.score strong { font-size: clamp(3.2rem, 2rem + 5vw, 5.5rem); line-height: 1; letter-spacing: -.045em; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+.ruler { position: relative; height: 6.6rem; margin: 1rem 0 .4rem; border-bottom: 3px solid var(--plum); }
+.ruler i { position: absolute; bottom: 0; width: 2px; height: 1.6rem; margin-left: -1px; background: var(--plum); opacity: .5; }
+.ruler .now { position: absolute; bottom: 0; width: 6px; height: 4.6rem; margin-left: -3px; background: var(--plum); transition: transform .35s cubic-bezier(.2, .8, .2, 1); left: 0; }
+.ruler .range { position: absolute; bottom: 2.6rem; left: 0; width: 100%; height: 1.1rem; background: var(--paper); transform-origin: left; transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
+.scale { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; }
+.key { max-width: 62ch; margin-top: .75rem; font-size: 1rem; }
+
+.changes { padding: 4.5rem 0; }
+.changes dl { margin-top: 1.75rem; border-top: 3px solid var(--plum); }
+.changes dl div { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: .3rem 2.5rem; padding: 1.1rem 0; border-bottom: 1px solid var(--plum-soft); }
+dt { font-weight: 700; font-size: 1.25rem; line-height: 1.3; }
+dd { max-width: 54ch; }
+
+.hard { background: var(--plum); color: var(--paper); padding: 4.5rem 0; }
+.hard p { max-width: 58ch; margin: 1.1rem 0 2.25rem; }
+#slopes { display: grid; gap: 1.3rem; }
+.slope { display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); gap: .2rem 2rem; align-items: center; }
+.slope .track { position: relative; height: 2.6rem; border-bottom: 1px solid var(--plum-soft); }
+.slope .drop { position: absolute; bottom: 0; height: .9rem; background: var(--ochre); }
+.slope .drop::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(-55deg, var(--plum) 0 2px, transparent 2px 7px); }
+.slope .solid { position: absolute; bottom: 0; left: 0; height: .9rem; background: var(--ochre); }
+.slope .v { position: absolute; bottom: 1rem; transform: translateX(-100%); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.3; }
+.slope .v.was { font-weight: 400; }
+figcaption { margin-top: 1.75rem; max-width: 66ch; font-size: 1rem; }
+
+.misses { display: grid; grid-template-columns: minmax(0, 22rem) minmax(0, 1fr); gap: 2rem 4rem; padding: 4.5rem 0; }
+.intro p { margin-top: 1rem; }
+fieldset { border: 0; margin: 1.5rem 0 0; padding: 0; }
+legend { font-weight: 700; padding: 0; margin-bottom: .3rem; }
+fieldset label { display: block; padding: .3rem 0; cursor: pointer; }
+input[type="radio"] { accent-color: var(--plum); width: 1.1rem; height: 1.1rem; vertical-align: -.12em; margin: 0 .5rem 0 0; }
+#list { max-height: 36rem; overflow-y: auto; border-block: 3px solid var(--plum); }
+details { border-bottom: 1px solid var(--plum-soft); }
+details:last-child { border: 0; }
+summary { cursor: pointer; padding: .85rem .5rem .85rem 0; font-weight: 500; line-height: 1.35; }
+summary:hover { background: var(--lilac); }
+details[open] summary { font-weight: 700; }
+details div { padding: 0 1rem 1.25rem 1.15rem; font-size: 1.0625rem; }
+details p + p, details blockquote { margin-top: .6rem; }
+blockquote { margin: 0; padding: .7rem 1rem; background: var(--lilac); white-space: pre-line; overflow-wrap: anywhere; }
+.where { color: var(--brick); font-weight: 700; }
+.answers { padding: 0 0 4rem; }
+.answers p { max-width: 64ch; margin-top: 1rem; }
+footer { border-top: 3px solid var(--plum); padding: 1.5rem 0 2.5rem; }
+
+@media (max-width: 800px) {
+  .misses, .changes dl div, .slope { grid-template-columns: minmax(0, 1fr); }
+  #list { max-height: 30rem; }
+}
+@media (prefers-reduced-motion: reduce) { .ruler * { transition: none; } }

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAG Eval Harness: which search setup finds the answer?</title>
+<meta name="description" content="24 ways to search the Kubernetes documentation, tested on the same questions. Build a setup and see how often it finds the answer.">
+<meta property="og:title" content="RAG Eval Harness">
+<meta property="og:description" content="24 ways to search the same documentation, tested on the same questions.">
+<meta property="og:image" content="https://abdulmuhaiminkhan.github.io/rag-eval-harness/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f3b23c">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="bench">
+  <header>
+    <a class="name" href="./">RAG Eval Harness</a>
+    <a href="https://github.com/AbdulMuhaiminKhan/rag-eval-harness">Code on GitHub</a>
+  </header>
+  <main>
+    <h1>Which search setup finds the answer?</h1>
+    <p class="lead">I tested 24 ways to search the Kubernetes docs on the same 171 questions. Build one.</p>
+    <form id="build" class="sentence">
+      <span>Cut the pages into <label><span class="vh">Chunking</span><select name="chunking"><option value="fixed">equal pieces</option><option value="semantic">pieces by topic</option></select></label>,</span>
+      <span>search by <label><span class="vh">Search method</span><select name="retriever"><option value="dense">meaning</option><option value="bm25">keywords</option><option value="hybrid">meaning and keywords</option></select></label></span>
+      <span>with <label><span class="vh">Embedding model</span><select name="embedding"><option value="minilm">the small model</option><option value="bge-small">the newer model</option></select></label>,</span>
+      <span>and <label><span class="vh">Reranker</span><select name="rerank"><option value="no">keep that order</option><option value="yes">let a second model re-order</option></select></label>.</span>
+    </form>
+    <div class="result" aria-live="polite">
+      <p class="score"><strong id="pct"></strong> <span id="say"></span></p>
+      <p id="rank"></p>
+    </div>
+    <div class="ruler" id="ruler" role="img" aria-label="All 24 setups on a scale of how often they find the answer"></div>
+    <p class="key">Each tick is one setup. The bar shows how far off my number could be with other questions of the same kind.</p>
+  </main>
+</div>
+
+<section class="wrap changes" aria-labelledby="c-h">
+  <h2 id="c-h">What made the difference</h2>
+  <dl>
+    <div><dt>A second model that re-orders the results</dt><dd><b>+19 points</b> on top of search by meaning, the biggest gain of all. It costs about 0.15 seconds more per question on a graphics card.</dd></div>
+    <div><dt>Combining meaning and keywords</dt><dd><b>+12 points</b> over meaning alone. Against keywords alone there was no clear difference.</dd></div>
+    <div><dt>Cutting pages by topic, or a newer model</dt><dd><b>No clear gain</b> once the re-ordering was in place, although both sounded like good ideas.</dd></div>
+  </dl>
+</section>
+
+<section class="hard" aria-labelledby="h-h">
+  <div class="wrap">
+    <h2 id="h-h">Then I asked harder questions</h2>
+    <p>The first questions often used the same words as the docs. These 124 are worded the way a user might ask, and I tuned nothing on them. Every setup got worse, and keyword search lost its lead.</p>
+    <figure>
+      <div id="slopes"></div>
+      <figcaption>Share of questions where the answer is in the top five passages. An AI model wrote the harder questions, and I haven’t reviewed them by hand yet.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="wrap misses" aria-labelledby="m-h">
+  <div class="intro">
+    <h2 id="m-h">The 57 it still gets wrong</h2>
+    <p>These are the harder questions where even the best setup didn’t have the answer in its top five. Open one to see the passage it should have found.</p>
+    <fieldset>
+      <legend>Where it got lost</legend>
+      <label><input type="radio" name="lost" value="" checked> All <span></span></label>
+      <label><input type="radio" name="lost" value="first search"> Never found by the search <span></span></label>
+      <label><input type="radio" name="lost" value="reranker"> Found, then ranked too low <span></span></label>
+    </fieldset>
+  </div>
+  <div id="list" tabindex="0" role="region" aria-label="Missed questions"></div>
+</section>
+
+<section class="wrap answers" aria-labelledby="a-h">
+  <h2 id="a-h">And the written answers?</h2>
+  <p>A small model on my laptop answers from the five passages. A second, different model graded those answers: 82.5% of the 171 were correct, and it declined all 15 questions the docs don’t cover. I use a different model because the one that writes the answers turned out to be a poor judge of its own work.</p>
+  <p>Everything runs on one computer with free models. The <a href="https://github.com/AbdulMuhaiminKhan/rag-eval-harness#readme">README</a> has every table, the limits of the test and the commands to repeat it.</p>
+</section>
+
+<footer class="wrap"><p>Made by <a href="https://abdulmuhaiminkhan.github.io/portfolio/">Abdul Muhaimin Khan</a> in Berlin</p></footer>
+<script type="module" src="page.js"></script>
+</body>
+</html>
