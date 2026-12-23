@@ -9,6 +9,9 @@ harness that **measures every design choice instead of assuming it helps**. Twen
 retrieval setups were compared on 186 reviewed questions, with confidence intervals, and a CI
 gate stops any change that makes retrieval worse.
 
+**[Explore the results in your browser](https://abdulmuhaiminkhan.github.io/rag-eval-harness/)**: build a setup, compare
+it with the other 23, and read the questions it still gets wrong.
+
 ![Web front end: search, side-by-side retrieval, and the results view](docs/demo.gif)
 
 ## Key results
