@@ -146,6 +146,10 @@ avoid the docs' wording. Recall@5:
   0.024. Neither is proven, so [configs/best.yaml](configs/best.yaml) is unchanged. Both remain
   available as `chunking.context: headings` and `chunking.strategy: section`.
 
+Of the 57 misses, 29 never reach the reranker: the first search doesn't have the evidence among its
+50 candidates. The other 28 are found but ranked too low
+([heldout_misses.md](docs/results/heldout_misses.md)).
+
 The held-out questions were written by Claude and have not been reviewed by the author. Each lists
 one correct passage, so an equally good passage elsewhere counts as a miss. Full tables:
 [heldout.md](docs/results/heldout.md), [context.md](docs/results/context.md).
