@@ -29,7 +29,9 @@ def main() -> None:
     cell = r"([\d.]+) \[([\d.]+), ([\d.]+)\]"
     heldout = [
         {"setup": m[1], "main": float(m[2]), "heldout": [float(x) for x in m.groups()[4:]]}
-        for m in re.finditer(rf"^\| (.+?) \| {cell} \| {cell} \|$", (RESULTS / "heldout.md").read_text(), re.M)
+        for m in re.finditer(
+            rf"^\| (.+?) \| {cell} \| {cell} \|$", (RESULTS / "heldout.md").read_text(), re.M
+        )
     ]
 
     questions = {}
@@ -52,7 +54,12 @@ def main() -> None:
         )
 
     assert len(configs) == 24 and len(heldout) == 7 and len(misses) == 57
-    data = {"answerable": ablation["num_answerable"], "configs": configs, "heldout": heldout, "misses": misses}
+    data = {
+        "answerable": ablation["num_answerable"],
+        "configs": configs,
+        "heldout": heldout,
+        "misses": misses,
+    }
     out = ROOT / "docs/data.js"
     out.write_text("export default " + json.dumps(data, ensure_ascii=False, indent=1) + ";\n")
     print(f"wrote {out.relative_to(ROOT)}")
