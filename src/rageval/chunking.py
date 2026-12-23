@@ -20,6 +20,12 @@ class Chunk:
     start: int
     end: int
     text: str
+    context: str = ""  # where the chunk sits, e.g. "Service > Service type"
+
+    @property
+    def indexed_text(self) -> str:
+        """What retrievers and rerankers see. Offsets always refer to ``text`` alone."""
+        return f"{self.context}\n\n{self.text}" if self.context else self.text
 
 
 def _make(doc: Document, start: int, end: int, i: int) -> Chunk:
@@ -96,16 +102,86 @@ def semantic_chunks(
     return chunks
 
 
+@dataclass
+class Heading:
+    start: int  # offset of the heading line
+    level: int
+    title: str
+
+
+_FENCE = re.compile(r"\s*(`{3,}|~{3,})(.*)")
+_HEADING = re.compile(r"(#{1,6})\s+(.*?)\s*(?:\{#[^}]*\})?\s*$")
+
+
+def headings(text: str) -> list[Heading]:
+    """Markdown headings in order, ignoring ``#`` comments inside fenced code blocks."""
+    out, pos, fence = [], 0, None
+    for line in text.split("\n"):
+        f = _FENCE.match(line)
+        if fence:
+            # A fence closes with the same character, at least as long, and nothing after it.
+            if f and f[1][0] == fence[0] and len(f[1]) >= len(fence) and not f[2].strip():
+                fence = None
+        elif f:
+            fence = f[1]
+        elif h := _HEADING.match(line):
+            out.append(Heading(pos, len(h[1]), h[2]))
+        pos += len(line) + 1
+    return out
+
+
+def section_chunks(doc: Document, size: int = 1000, overlap: int = 150, min_size: int = 300
+                   ) -> list[Chunk]:
+    """Split at headings, so a chunk doesn't mix the end of one topic with the start of the next.
+    Sections shorter than ``min_size`` are joined to the following one when both fit in ``size``;
+    sections longer than ``size`` are cut into overlapping windows like ``fixed_chunks``."""
+    n = len(doc.text)
+    bounds = sorted({0, *(h.start for h in headings(doc.text)), n})
+    sections: list[tuple[int, int]] = []
+    for s, e in zip(bounds, bounds[1:]):
+        if sections and sections[-1][1] - sections[-1][0] < min_size and e - sections[-1][0] <= size:
+            sections[-1] = (sections[-1][0], e)
+        else:
+            sections.append((s, e))
+    chunks: list[Chunk] = []
+    for s, e in sections:
+        part = Document(doc.doc_id, doc.title, doc.url, doc.text[s:e].rstrip())
+        for c in fixed_chunks(part, size, overlap):
+            chunks.append(_make(doc, s + c.start, s + c.end, len(chunks)))
+    return chunks
+
+
+def add_context(doc: Document, chunks: list[Chunk], mode: str) -> None:
+    """Set each chunk's ``context``: the page title, or the title plus the headings it sits under."""
+    if mode == "none":
+        return
+    if mode not in ("title", "headings"):
+        raise ValueError(f"unknown chunk context: {mode}")
+    heads = headings(doc.text) if mode == "headings" else []
+    for c in chunks:
+        path: list[Heading] = []
+        for h in heads:
+            if h.start > c.start:
+                break
+            path = [p for p in path if p.level < h.level] + [h]
+        c.context = " > ".join([doc.title, *(h.title for h in path)])
+
+
 def chunk_corpus(docs: Iterable[Document], strategy: str, params: dict,
-                 embed: Callable[[list[str]], np.ndarray] | None = None) -> list[Chunk]:
+                 embed: Callable[[list[str]], np.ndarray] | None = None,
+                 context: str = "none") -> list[Chunk]:
     out: list[Chunk] = []
     for d in docs:
         if strategy == "fixed":
-            out.extend(fixed_chunks(d, **params))
+            chunks = fixed_chunks(d, **params)
+        elif strategy == "section":
+            chunks = section_chunks(d, **params)
         elif strategy == "semantic":
             if embed is None:
                 raise ValueError("semantic chunking needs an embedding function")
-            out.extend(semantic_chunks(d, embed, **params))
+            chunks = semantic_chunks(d, embed, **params)
         else:
             raise ValueError(f"unknown chunking strategy: {strategy}")
+        add_context(d, chunks, context)
+        out.extend(chunks)
     return out

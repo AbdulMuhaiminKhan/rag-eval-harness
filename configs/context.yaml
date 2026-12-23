@@ -1,0 +1,20 @@
+# Does telling each chunk where it sits help? Chunk boundaries x heading context x search setup
+# (2 x 2 x 4 = 16 runs), all with MiniLM embeddings.
+base:
+  corpus: data/processed/corpus.jsonl
+  chunking: {params: {size: 1000, overlap: 150}}
+  retrieval: {embedding_model: sentence-transformers/all-MiniLM-L6-v2, candidates: 50, top_k: 10}
+
+axes:
+  chunking:
+    - {name: fixed, set: {chunking.strategy: fixed}}
+    - {name: section, set: {chunking.strategy: section}}
+  context:
+    - {name: plain, set: {chunking.context: none}}
+    - {name: headings, set: {chunking.context: headings}}
+  search:
+    - {name: dense, set: {retrieval.retriever: dense}}
+    - {name: bm25, set: {retrieval.retriever: bm25}}
+    - {name: hybrid, set: {retrieval.retriever: hybrid}}
+    - name: hybrid-ce
+      set: {retrieval.retriever: hybrid, rerank.model: cross-encoder/ms-marco-MiniLM-L-6-v2}

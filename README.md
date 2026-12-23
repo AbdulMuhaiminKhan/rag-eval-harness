@@ -16,6 +16,9 @@ gate stops any change that makes retrieval worse.
 - **Retrieval:** the best setup (BM25 + embeddings fused, then a cross-encoder reranker) finds
   the evidence in its top 5 for **78.7%** of answerable questions, against **58.2%** for plain
   embedding search (+0.205, paired 95% CI +0.135 to +0.272).
+- **On harder questions it finds much less:** on 124 fresh questions worded like a user's, not like
+  the docs, the same setup reaches **54.0%** and plain embedding search **37.9%**
+  ([held-out check](#held-out-check)). Read the 78.7% as optimistic.
 - **Biggest lever:** the reranker beat every other change. Semantic chunking and a larger
   embedding model made no reliable difference once it was in place.
 - **Answers:** a local 7B model answers **82.5%** of answerable questions correctly and **93%**
@@ -119,6 +122,39 @@ What this means:
   Comparison and multi-hop questions are hardest (Recall@5 0.71 and 0.61, against 0.84 for
   factoid). See the failure table in [docs/results/ablation.md](docs/results/ablation.md).
 
+### Held-out check
+
+124 new questions ([data/eval/heldout.jsonl](data/eval/heldout.jsonl)) were written from randomly
+sampled pages that the main set doesn't use, and committed before any setup was run on them. They
+avoid the docs' wording. Recall@5:
+
+| setup | main eval set (n=171) | held-out (n=124) |
+|---|---|---|
+| dense, MiniLM (baseline) | 0.594 [0.52, 0.66] | 0.379 [0.29, 0.47] |
+| BM25 | 0.722 [0.66, 0.79] | 0.363 [0.28, 0.44] |
+| hybrid | 0.713 [0.65, 0.78] | 0.444 [0.35, 0.53] |
+| **hybrid + cross-encoder rerank** | **0.792 [0.73, 0.85]** | **0.540 [0.45, 0.63]** |
+| same, section chunks and heading context | 0.830 [0.77, 0.88] | 0.556 [0.47, 0.65] |
+
+- **The best setup still wins clearly:** +0.161 [+0.080, +0.250] over dense, and the reranker still
+  adds +0.097 [+0.016, +0.169] to hybrid search.
+- **BM25's lead over dense is gone** (−0.016 [−0.113, +0.081]), as the hand-written questions already
+  suggested. Fusing the two now beats BM25 alone: +0.081 [+0.008, +0.153].
+- **An improvement that didn't hold up.** Putting the page title and headings in front of each chunk,
+  and splitting pages at headings, gained +0.038 [−0.015, +0.085] on the main set. On the held-out
+  questions the pair gained only +0.016 [−0.065, +0.105], and heading context alone went down by
+  0.024. Neither is proven, so [configs/best.yaml](configs/best.yaml) is unchanged. Both remain
+  available as `chunking.context: headings` and `chunking.strategy: section`.
+
+The held-out questions were written by Claude and have not been reviewed by the author. Each lists
+one correct passage, so an equally good passage elsewhere counts as a miss. Full tables:
+[heldout.md](docs/results/heldout.md), [context.md](docs/results/context.md).
+
+**Scoring correction.** A chunk that held two gold quotes used to be credited for one of them, which
+undercounted five comparison questions. The held-out table uses the corrected scoring, re-run on a
+CPU. The 24-configuration tables above and in `docs/results/ablation.md` predate it; for the twelve
+fixed-chunk setups re-run so far, Recall@5 is 0.005 to 0.018 higher and no conclusion changes.
+
 ### Answers
 
 The best retrieval config feeds its top 5 chunks to `qwen2.5:7b` through Ollama
@@ -181,7 +217,7 @@ pairing is in [docs/results/judges.md](docs/results/judges.md).
 
 Each answerable question cites a page plus a verbatim quote from it. A retrieved chunk counts as
 relevant when it overlaps a quote by at least half of the shorter of the two, and each quote is
-credited once. The same labels therefore score any chunking strategy fairly. When the same fact
+credited once; a chunk that covers several quotes is credited for each. The same labels therefore score any chunking strategy fairly. When the same fact
 appears on another page, it is listed as an alternative.
 
 ```json
@@ -247,6 +283,14 @@ python scripts/judge_agreement.py qwen=runs/answers gemma=runs/answers_gemma
 rageval calibrate --run runs/answers --run runs/answers_gemma
 ```
 
+The held-out check:
+
+```bash
+rageval ablate --grid configs/context.yaml --out runs/context
+rageval ablate --grid configs/context.yaml --questions data/eval/heldout.jsonl --out runs/context_heldout
+python scripts/heldout.py runs/context runs/context_heldout
+```
+
 Long runs save each question as it finishes; add `--resume` to continue an interrupted one.
 
 Growing the eval set:
@@ -301,7 +345,7 @@ request as the change.
 ```
 src/rageval/
   ingest.py      download + clean the Kubernetes docs, pinned by commit
-  chunking.py    fixed and semantic chunkers that keep character offsets
+  chunking.py    fixed, semantic and section chunkers that keep character offsets
   retrieval.py   Chroma dense, BM25, hybrid RRF, cross-encoder rerank
   generation.py  Ollama / OpenAI-compatible client and the answer prompt
   judge.py       LLM judge prompts and judge/human agreement
@@ -312,7 +356,7 @@ src/rageval/
   qgen.py        draft questions for review, with quality filters
   cli.py         the `rageval` command
 configs/         baseline, best, CI and ablation configs
-data/eval/       eval questions, review log and reference labels
+data/eval/       eval and held-out questions, review log and reference labels
 docs/results/    measured results (tables, charts, JSON)
 web/             FastAPI server + single-page front end
 demo/            lighter Gradio demo
