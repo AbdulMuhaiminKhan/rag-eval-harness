@@ -4,11 +4,12 @@
   "fingerprint": {
     "questions": "a42b83adcddc",
     "corpus": "091c8dca3209",
-    "pipeline": "a51652c2793b"
+    "pipeline": "f9752098466f",
+    "scoring": 2
   },
   "metrics": {
-    "recall@5": 0.7632,
-    "mrr@10": 0.6457,
-    "ndcg@10": 0.6978
+    "recall@5": 0.769,
+    "mrr@10": 0.6476,
+    "ndcg@10": 0.7049
   }
 }
