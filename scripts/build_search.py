@@ -39,8 +39,10 @@ def main() -> None:
         pages.append({"id": doc.doc_id, "title": doc.title, "text": doc.text, "cuts": cuts})
     out = ROOT / "docs/search/pages.json"
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(pages, ensure_ascii=False, separators=(",", ":")), encoding="utf-8", newline="\n")
-    print(f"{len(pages)} pages, {sum(len(p['cuts']) for p in pages)} pieces")
+    text = json.dumps(pages, ensure_ascii=False, separators=(",", ":"))
+    out.write_text(text, encoding="utf-8", newline="\n")
+    pieces = sum(len(p["cuts"]) for p in pages)
+    print(f"{len(pages)} pages, {pieces} pieces")
 
 
 if __name__ == "__main__":
