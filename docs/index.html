@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RAG Eval Harness: which search setup finds the answer?</title>
-<meta name="description" content="24 ways to search the Kubernetes documentation, tested on the same questions. Build a setup and see how often it finds the answer.">
+<title>RAG Eval Harness: search the Kubernetes docs</title>
+<meta name="description" content="Search the Kubernetes documentation in your browser, change how it searches, and see whether it still finds the answer.">
 <meta property="og:title" content="RAG Eval Harness">
-<meta property="og:description" content="24 ways to search the same documentation, tested on the same questions.">
+<meta property="og:description" content="Search the Kubernetes docs, change how it searches, and see whether it still finds the answer.">
 <meta property="og:image" content="https://abdulmuhaiminkhan.github.io/rag-eval-harness/preview.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#f3b23c">
@@ -20,8 +20,34 @@
     <a href="https://github.com/AbdulMuhaiminKhan/rag-eval-harness">Code on GitHub</a>
   </header>
   <main>
-    <h1>Which search setup finds the answer?</h1>
-    <p class="lead">I tested 24 ways to search the Kubernetes docs on the same 171 questions. Build one.</p>
+    <h1>Search the Kubernetes docs</h1>
+    <p class="lead">Then change how it searches, and see whether it still finds the answer.</p>
+    <form id="ask">
+      <div class="box">
+        <label class="vh" for="question">Your question</label>
+        <input id="question" type="search" autocomplete="off" maxlength="300" placeholder="How do I get a shell in a running pod?">
+        <button type="submit">Search</button>
+      </div>
+      <p class="sentence">
+        <span>Search by <label><span class="vh">Search method</span><select name="by"><option value="keywords">keywords</option><option value="meaning">meaning</option><option value="both" selected>meaning and keywords</option></select></label></span>
+        <span>and <label><span class="vh">Order</span><select name="order"><option value="keep">keep that order</option><option value="rerank" selected>let a second model re-order</option></select></label>.</span>
+      </p>
+    </form>
+    <div class="samples"><p>Questions I know the answer to:</p><ul id="samples"></ul></div>
+  </main>
+</div>
+
+<section class="wrap found" aria-labelledby="f-h">
+  <h2 id="f-h" class="vh">Search results</h2>
+  <p id="status" role="status">Loading 1,133 pages of documentation…</p>
+  <ol id="hits"></ol>
+  <p class="credit">Everything runs in your browser. The text is from the <a href="https://kubernetes.io/docs/">Kubernetes documentation</a>, © The Kubernetes Authors, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, with the formatting removed. I left out the generated API field lists to keep the download small.</p>
+</section>
+
+<section class="setups" aria-labelledby="s-h">
+  <div class="wrap">
+    <h2 id="s-h">I tested 24 setups like these</h2>
+    <p class="lead">Each one got the same 171 questions, on all 1,269 pages. Build one to see how it did.</p>
     <form id="build" class="sentence">
       <span>Cut the pages into <label><span class="vh">Chunking</span><select name="chunking"><option value="fixed">equal pieces</option><option value="semantic">pieces by topic</option></select></label>,</span>
       <span>search by <label><span class="vh">Search method</span><select name="retriever"><option value="dense">meaning</option><option value="bm25">keywords</option><option value="hybrid">meaning and keywords</option></select></label></span>
@@ -34,8 +60,8 @@
     </div>
     <div class="ruler" id="ruler" role="img" aria-label="All 24 setups on a scale of how often they find the answer"></div>
     <p class="key">Each tick is one setup. The bar shows how far off my number could be with other questions of the same kind.</p>
-  </main>
-</div>
+  </div>
+</section>
 
 <section class="wrap changes" aria-labelledby="c-h">
   <h2 id="c-h">What made the difference</h2>
@@ -78,6 +104,7 @@
 </section>
 
 <footer class="wrap"><p>Made by <a href="https://abdulmuhaiminkhan.github.io/portfolio/">Abdul Muhaimin Khan</a> in Berlin</p></footer>
+<script type="module" src="live.js"></script>
 <script type="module" src="page.js"></script>
 </body>
 </html>
