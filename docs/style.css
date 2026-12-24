@@ -28,7 +28,39 @@ p, dl, dd, figure { margin: 0; }
 header { display: flex; justify-content: space-between; gap: 1rem; padding: 1.25rem 0; }
 .name { font-weight: 800; text-decoration: none; }
 main { padding-top: clamp(1rem, 3vw, 2.5rem); }
-.lead { font-size: 1.25rem; margin-top: 1.1rem; max-width: 46ch; }
+.lead { font-size: 1.25rem; margin-top: 1.1rem; max-width: 60ch; }
+
+/* the live search */
+.box { display: flex; margin-top: 1.75rem; border: 3px solid var(--plum); background: var(--paper); }
+.box:focus-within { outline: 3px solid var(--plum); outline-offset: 3px; }
+.box input { flex: 1; min-width: 0; font: 500 clamp(1.1rem, 1rem + .7vw, 1.5rem)/1.3 var(--face); color: var(--plum); background: none; border: 0; border-radius: 0; padding: .85rem 1rem; appearance: none; }
+.box input:focus-visible { outline: none; }
+.box input::placeholder { color: var(--plum-soft); opacity: 1; }
+.box button { font: 700 1.25rem/1 var(--face); color: var(--paper); background: var(--plum); border: 0; padding: 0 1.75rem; cursor: pointer; }
+.box button:hover { background: var(--plum-soft); }
+#ask .sentence { margin-top: .9rem; }
+.samples { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: .3rem 1.5rem; margin-top: 1.1rem; }
+.samples p { padding-top: .3rem; font-weight: 700; line-height: 1.3; }
+.samples ul { list-style: none; margin: 0; padding: 0; }
+.samples button { font: 400 1.125rem/1.35 var(--face); color: inherit; text-align: left; background: none; border: 0; padding: .3rem 0; cursor: pointer; text-decoration: underline; text-underline-offset: .2em; }
+.samples button:hover { text-decoration-thickness: 3px; }
+.samples button[aria-pressed="true"] { font-weight: 700; text-decoration: none; }
+
+.found { padding: 2.5rem 0 4rem; }
+#status { font-size: 1.25rem; min-height: 1.55em; }
+#status .miss { color: var(--brick); }
+#hits { list-style: none; margin: 1.5rem 0 0; padding: 0; border-top: 3px solid var(--plum); min-height: 30rem; }
+#hits.old { opacity: .45; }
+#hits li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: .35rem 2.5rem; padding: 1.25rem 0 1.4rem; border-bottom: 1px solid var(--plum-soft); }
+#hits h3 { margin: 0; font-size: 1.25rem; line-height: 1.25; overflow-wrap: anywhere; }
+#hits .note { grid-column: 1; font-size: 1rem; color: var(--plum-soft); }
+#hits .note b { display: block; color: var(--plum); }
+#hits .text { grid-column: 2; grid-row: 1 / span 3; white-space: pre-line; overflow-wrap: anywhere; font-size: 1.0625rem; }
+#hits li.right { background: var(--lilac); box-shadow: -1.25rem 0 var(--lilac), 1.25rem 0 var(--lilac); }
+mark { background: var(--ochre); color: inherit; }
+.more { grid-column: 2; justify-self: start; font: 700 1rem/1.4 var(--face); color: inherit; background: none; border: 0; padding: .3rem 0; cursor: pointer; text-decoration: underline; text-underline-offset: .2em; }
+.credit { margin-top: 1.25rem; max-width: 72ch; font-size: 1rem; }
+.setups { background: var(--lilac); padding: 4rem 0; }
 
 /* the setup, written as a sentence you can change */
 .sentence { margin-top: 1.75rem; font-size: clamp(1.25rem, 1.05rem + .9vw, 1.75rem); font-weight: 500; line-height: 2; }
@@ -86,6 +118,9 @@ blockquote { margin: 0; padding: .7rem 1rem; background: var(--lilac); white-spa
 footer { border-top: 3px solid var(--plum); padding: 1.5rem 0 2.5rem; }
 
 @media (max-width: 800px) {
+  #hits li, .samples { grid-template-columns: minmax(0, 1fr); }
+  #hits .text, .more { grid-column: 1; grid-row: auto; }
+  .box button { padding: 0 1.1rem; }
   .misses, .changes dl div, .slope { grid-template-columns: minmax(0, 1fr); }
   #list { max-height: 30rem; }
 }

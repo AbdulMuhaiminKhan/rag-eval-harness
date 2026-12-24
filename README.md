@@ -9,8 +9,9 @@ harness that **measures every design choice instead of assuming it helps**. Twen
 retrieval setups were compared on 186 reviewed questions, with confidence intervals, and a CI
 gate stops any change that makes retrieval worse.
 
-**[Explore the results in your browser](https://abdulmuhaiminkhan.github.io/rag-eval-harness/)**: build a setup, compare
-it with the other 23, and read the questions it still gets wrong.
+**[Search the docs in your browser](https://abdulmuhaiminkhan.github.io/rag-eval-harness/)**: ask your own question, switch
+between keywords, embeddings and reranking, compare all 24 setups, and read the questions it still gets wrong. The search
+runs on the page itself, over 9,307 passages. To rebuild its index, see `scripts/build_search.py`.
 
 ![Web front end: search, side-by-side retrieval, and the results view](docs/demo.gif)
 
